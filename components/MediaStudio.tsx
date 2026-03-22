@@ -72,6 +72,8 @@ const MediaStudio: React.FC = () => {
         setResult(text);
         setIsLoading(false);
         setIsRecording(false);
+        // Stop all tracks to release the microphone
+        stream.getTracks().forEach(track => track.stop());
       };
 
       mediaRecorder.start();
