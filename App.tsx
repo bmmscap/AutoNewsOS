@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Sidebar from './components/Sidebar';
 import AgentCard from './components/AgentCard';
 import AgentDetail from './components/AgentDetail';
@@ -11,6 +11,7 @@ import MediaStudio from './components/MediaStudio';
 import SettingsModal from './components/SettingsModal';
 import FlashAlertOverlay from './components/FlashAlertOverlay';
 import PresentationDeck from './components/PresentationDeck';
+import Menu from './components/Menu';
 
 import { AGENTS } from './constants';
 import { Agent, AgentRuntimeState, TaskPriority, NewsroomContext, FlashAlert, PillarId } from './types';
@@ -36,6 +37,18 @@ const App: React.FC = () => {
   const [context, setContext] = useState<NewsroomContext>(DEFAULT_CONTEXT);
   const [agentRuntimes, setAgentRuntimes] = useState<Record<number, AgentRuntimeState>>({});
   const [flashAlert, setFlashAlert] = useState<FlashAlert | null>(null);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setIsMenuOpen(prev => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   // Filter Agents
   const displayedAgents = selectedPillar === 'all' 
@@ -167,6 +180,14 @@ const App: React.FC = () => {
     return (
       <div className="h-screen w-screen overflow-hidden bg-black text-white font-sans selection:bg-blue-500 selection:text-white">
         <PresentationDeck onExit={() => setActiveView('dashboard')} />
+        <Menu
+          isOpen={isMenuOpen}
+          onClose={() => setIsMenuOpen(false)}
+          onSelectView={setActiveView}
+          onSelectAgent={handleAgentClick}
+          onSelectPillar={setSelectedPillar}
+          onOpenSettings={() => setIsSettingsOpen(true)}
+        />
       </div>
     );
   }
@@ -278,12 +299,21 @@ const App: React.FC = () => {
       )}
 
       {isSettingsOpen && (
-        <SettingsModal 
-           context={context} 
-           onSave={setContext} 
-           onClose={() => setIsSettingsOpen(false)} 
+        <SettingsModal
+           context={context}
+           onSave={setContext}
+           onClose={() => setIsSettingsOpen(false)}
         />
       )}
+
+      <Menu
+        isOpen={isMenuOpen}
+        onClose={() => setIsMenuOpen(false)}
+        onSelectView={setActiveView}
+        onSelectAgent={handleAgentClick}
+        onSelectPillar={setSelectedPillar}
+        onOpenSettings={() => setIsSettingsOpen(true)}
+      />
     </div>
   );
 };
